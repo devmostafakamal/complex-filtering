@@ -78,7 +78,7 @@ function Sidebar() {
   };
 
   return (
-    <div className="w-64 h-screen bg-white shadow-lg border-r border-gray-200 p-6 flex flex-col">
+    <div className="w-74 h-screen bg-white shadow-lg border-r border-gray-200 p-6 flex flex-col mt-4">
       {/* Store Title */}
       <h2 className="text-2xl font-bold text-gray-800 mb-10 mt-2 text-center tracking-wide">
         React Store

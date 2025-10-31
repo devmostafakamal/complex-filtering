@@ -5,7 +5,7 @@ import Sidebar from "./components/Sidebar";
 function App() {
   return (
     <>
-      <div className="flex h-screen">
+      <div className="flex h-screen max-w-[1450px] mx-auto">
         <Sidebar />
         <div className="flex justify-between flex-wrap rounded w-full">
           {/* <MainContent /> */}
