@@ -12,16 +12,8 @@ type Product = {
 };
 
 function MainContent() {
-  const {
-    searchQuery,
-    setSearchQuery,
-    selectedCategory,
-    minPrice,
-    setMinPrice,
-    maxPrice,
-    setMaxPrice,
-    keyword,
-  } = useFilter();
+  const { searchQuery, selectedCategory, minPrice, maxPrice, keyword } =
+    useFilter();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
