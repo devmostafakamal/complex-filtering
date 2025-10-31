@@ -1,0 +1,175 @@
+import { useEffect, useState } from "react";
+import { useFilter } from "../hooks/useFilter";
+import { Tally3 } from "lucide-react";
+
+type Product = {
+  id: string;
+  title: string;
+  price: number;
+  rating: number;
+  thumbnail: string;
+  category: string;
+};
+
+function MainCopy() {
+  const { searchQuery, selectedCategory, minPrice, maxPrice, keyword } =
+    useFilter();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
+  const [filter, setFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dropDownOpen, setDropDownOpen] = useState(false);
+
+  const itemsPerPage = 12;
+
+  // fetch products
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const res = await fetch("https://dummyjson.com/products?limit=100");
+        const data = await res.json();
+        setProducts(data.products);
+      } catch (error) {
+        console.error("failed to fetch products:", error);
+      }
+    };
+    fetchProducts();
+  }, []);
+
+  // apply filter logic
+  useEffect(() => {
+    let result = [...products];
+
+    if (searchQuery.trim()) {
+      result = result.filter((p) =>
+        p.title.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+
+    if (keyword) {
+      result = result.filter((p) =>
+        p.title.toLowerCase().includes(keyword.toLowerCase())
+      );
+    }
+
+    const min = minPrice ?? 0;
+    const max = maxPrice ?? Infinity;
+    result = result.filter((p) => p.price >= min && p.price <= max);
+
+    if (selectedCategory && selectedCategory !== "") {
+      result = result.filter((p) => p.category === selectedCategory);
+    }
+
+    if (filter === "cheap") result.sort((a, b) => a.price - b.price);
+    if (filter === "expensive") result.sort((a, b) => b.price - a.price);
+    if (filter === "popular") result.sort((a, b) => b.rating - a.rating);
+
+    setFilteredProducts(result);
+    setCurrentPage(1);
+  }, [
+    products,
+    searchQuery,
+    keyword,
+    minPrice,
+    maxPrice,
+    filter,
+    selectedCategory,
+  ]);
+
+  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  const currentItems = filteredProducts.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
+  return (
+    <section className="px-3 sm:px-6 py-4 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-3">
+        <h2 className="text-lg font-semibold text-gray-700">All Products</h2>
+
+        <div className="relative w-full sm:w-auto">
+          <button
+            onClick={() => setDropDownOpen(!dropDownOpen)}
+            className="px-4 flex items-center justify-between w-full sm:w-auto py-2 text-left rounded-full hover:bg-gray-100 border border-gray-200"
+          >
+            <span className="flex items-center">
+              <Tally3 className="mr-2" size={18} />
+              {filter === "all"
+                ? "Filter"
+                : filter.charAt(0).toUpperCase() + filter.slice(1)}
+            </span>
+            <span className="ml-2 text-gray-400 sm:hidden">▼</span>
+          </button>
+
+          {dropDownOpen && (
+            <div className="absolute z-10 bg-white w-full sm:w-40 border border-gray-200 rounded-md shadow-md mt-1">
+              {["cheap", "expensive", "popular", "all"].map((option) => (
+                <button
+                  key={option}
+                  onClick={() => {
+                    setFilter(option);
+                    setDropDownOpen(false);
+                  }}
+                  className="block text-left px-4 py-2 w-full hover:bg-gray-100 text-gray-700 capitalize"
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Product Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        {currentItems.length > 0 ? (
+          currentItems.map((product) => (
+            <div
+              key={product.id}
+              className="border rounded-lg p-3 sm:p-4 shadow-sm hover:shadow-md transition bg-white"
+            >
+              <img
+                src={product.thumbnail}
+                alt={product.title}
+                className="w-full h-36 sm:h-40 object-cover rounded-md mb-3"
+              />
+              <h3 className="font-semibold text-sm line-clamp-1">
+                {product.title}
+              </h3>
+              <p className="text-gray-500 text-sm">${product.price}</p>
+              <p className="text-xs text-yellow-500 mt-1">
+                ⭐ {product.rating}
+              </p>
+            </div>
+          ))
+        ) : (
+          <p className="col-span-full text-center text-gray-500">
+            No products found.
+          </p>
+        )}
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 0 && (
+        <div className="flex flex-wrap justify-center mt-6 gap-2">
+          {Array.from({ length: totalPages }, (_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrentPage(i + 1)}
+              className={`px-3 py-1 rounded-md border transition text-sm ${
+                currentPage === i + 1
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+              }`}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default MainCopy;
